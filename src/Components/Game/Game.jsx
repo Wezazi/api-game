@@ -1,6 +1,14 @@
 import {useEffect, useState, useRef} from "react";
 import "./Game.css";
 import loadingGif from "../../assets/loading.gif";
+import Button from 'react-bootstrap/Button';
+import Col from 'react-bootstrap/Col';
+import Container from 'react-bootstrap/Container';
+import Image from 'react-bootstrap/Image';
+import Row from 'react-bootstrap/Row';
+import Form from 'react-bootstrap/Form';
+
+
 
 function Game(){
     const storedUsername = localStorage.getItem("username");
@@ -12,9 +20,7 @@ function Game(){
 
     const [totalPages, setTotalPages] = useState(null);
 
-    // I noticed that the blacklist didn't work, react rerenders a component everytime a state is change. setPerson(object); updates the state so react runs the game function again which redefines blacklist as a empty list
-    // There are two solutions to make blacklist keep its values during component rerenders, either i make the blacklist a useState component or i can use import useRef and type const blacklist = useRef([]); and console.log(blacklist.current); instead of console.log(blacklist); 
-    // useState is more intuative to me & we just learned how to update a html list while keeping previous values, i can apply that to updating a usestate list
+   
     const [uidBlacklist, setUidBlacklist] = useState([]); 
 
     const [page, setPage] = useState(null); 
@@ -142,7 +148,9 @@ function Game(){
     
     function preloadImage(src){
 
-        const img = new Image() //creates a new image element
+        //const img = new Image(); returned error because it thought i was referring the bootstrap Image component so i used new window.Image() instead
+        const img = new window.Image();
+        
 
         return new Promise((resolve, reject) => {
             img.onload = resolve;
@@ -195,7 +203,7 @@ function Game(){
     function submitChoice(event){
         event.preventDefault();
 
-        const choice = event.target.choice.value;
+        const choice = event.nativeEvent.submitter.value;  // Using event.nativeEvent.submitter.value; instead of event.target.choice.value; because I'm using buttons instead of radio buttons
 
         if (choice == "option 1" && civilianOnRight == true){
             console.log("correct");
@@ -207,7 +215,7 @@ function Game(){
         }
         else{
             console.log("incorrect");
-            setScore(prevScore => prevScore - 1);
+            setScore(prevScore => Math.max(0, prevScore - 1));
         }
         run()
 
@@ -216,11 +224,11 @@ function Game(){
     return(
         <>
 
-            <div className='buttonContainer flex justify-center'>
+            <div className='buttonContainer'>
                 {!gameStarted &&(
                     <div> 
-                        <h2>Guess which one of the two people are in the FBI most wanted list</h2>
-                        <button className="startButton mx-auto block" onClick={() => run()}>Start Game</button>
+                        <h2 className="mb-5">Guess which of the two people are in the FBI most wanted list</h2> {/*mb-<value> is bootstrap classes to set margin-bottom values*/}
+                        <Button className="d-flex mx-auto" variant="primary" size="lg" onClick={() => run()}>Start Game</Button> {/*https://react-bootstrap.netlify.app/docs/components/buttons like tailwind the element needs to be block or flex for centering with mx-auto: d-flex or d-block*/}
                     </div>
                 )}
             </div> <br />
@@ -229,58 +237,73 @@ function Game(){
             {images ? (
                 
                 
-                <div className="flex items-center justify-center flex-col">
+                <div>
                     <h1>Guess who is on the FBI most wanted list</h1>
                     <h3>Current Score: {score}</h3>
-                    <form onSubmit={submitChoice}>
-                        <label className="cursor-pointer">
-                            <input type="radio" name="choice" value="option 1" className="cursor-pointer"></input>
+
+                    {/* https://react-bootstrap.netlify.app/docs/forms/overview/ */}
+
+                    <Form onSubmit={submitChoice} className="text-center mb-5 mt-5">
+                        
+                        <Button type="submit" variant="primary" name="choice" value="option 1" className="me-5">
                             Person on the left
-                        </label>
+                        </Button>
 
-                        <label className="cursor-pointer">
-                            <input type="radio" name="choice" value="option 2" className="cursor-pointer"></input>
+                        <Button type="submit" variant="primary" name="choice" value="option 2">
                             Person on the right
-                        </label><br />
-
-                        <button type="submit" className="cursor-pointer bg-[#4CAF50] text-white hover:brightness-90 p-3 px-12 mb-4 mt-4 mx-auto flex rounded-full">Submit</button> {/* mx-auto centers an element but it needs to be applied on a flex or block element*/}
-                    </form>
-
-
-                    <div className="personContainer flex items-center justify-center ">
-
-                        {civilianOnRight ? (
-                            <>
-
-                                
-                                <img className="person" src={images[0]} alt="Image not available"></img> {/*Using thumb instead of large or original size ensures that images from both sources look equally bad when enlarging, which eliminates a potential side channel*/}
-                                <img className="person" src={images[1]} alt="Image not available"></img>
-                                
-                                
-
-
-                            </>
-                        ) : (
-                            <>
-
-                               
-                                <img className="person" src={images[1]} alt="Image not available, click next images"></img>
-                                <img className="person" src={images[0]} alt="Image not available, click next images"></img>
-                                
-
-                            </>
-                        )}
-
-                    </div>
+                        </Button>
+                        
+                    </Form>
                     
-                    
+        
+                    {civilianOnRight ? (
+                        <>
+
+                            <Container>
+                                <Row className="justify-content-center">
+                                    <Col xs={6} md={4}>
+                                        <Image className="person" src={images[0]} alt="Image not available"></Image>
+                                    </Col>
+
+                                    <Col xs={6} md={4}>
+                                        <Image className="person" src={images[1]} alt="Image not available"></Image>
+                                    </Col>
+                                </Row>
+                            </Container>
+
+
+                        </>
+                    ) : (
+                        <>
+
+                            <Container>
+                                <Row className="justify-content-center">
+                                    <Col xs={6} md={4}>
+                                        <Image className="person" src={images[1]} alt="Image not available, click next images"></Image>
+                                    </Col>
+
+                                    <Col xs={6} md={4}>
+                                        <Image className="person" src={images[0]} alt="Image not available, click next images"></Image>
+                                    </Col>
+                                </Row>
+                            </Container>
+
+
+                        </>
+                    )}
+
 
                 </div>
             ):(gameStarted &&(
-                <div className="personContainer flex items-center justify-center flex-col ">
-                    <h1>Loading Images (It can take a while)</h1>
-                    <img src={loadingGif} alt="loading"></img>
-                </div>
+                <Container>
+                    <h1 className="mb-5">Loading Images (It can take a while)</h1>
+                    <Row className="justify-content-center"> {/*justify-content-center centers the image */}
+                        <Col xs={6} md={4}>
+                            <Image src={loadingGif} alt="loading" fluid></Image> {/*Fluid adjusts the size otherwise image would have been massive */}
+                            
+                        </Col>
+                    </Row>
+                </Container>
             
             ))}
         </>

@@ -1,7 +1,4 @@
-@import "tailwindcss/theme";
-@import "tailwindcss/utilities";
 
-/*https://nerdcave.com/tailwind-cheat-sheet*/
 
 .personContainer{
     display: flex;
@@ -31,8 +28,7 @@ h1, h2, h3{
 
 /*https://www.w3schools.com/html/html_responsive.asp */
 
-.startButton{
-    max-width: 300px;
-    width: 100%;
-    height: 50px;
+
+.form-check-label {
+    color: black ;
 }
